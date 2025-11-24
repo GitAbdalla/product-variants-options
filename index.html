@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Options vs Variants</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- Icon Components (Replacing lucide-react imports) ---
+        
+        const Package = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22v-9"/></svg>
+        );
+
+        const Layout = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        );
+
+        const CheckCircle = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+        );
+
+        const XCircle = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+        );
+
+        const ArrowRight = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        );
+
+        const Users = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        );
+
+        const UserCog = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4.9-.9"/><path d="m15.2 13.9-.9-.9"/><path d="m16.6 18.7.3-1.3"/><path d="m19.1 12.7.3-1.3"/><path d="m19.6 18.7.4-1"/><path d="m16.8 12.3.4-1"/><path d="m14.3 16.6 1.3.3"/><path d="m20.7 13.8 1.3.3"/></svg>
+        );
+
+        // --- Main Component ---
+
+        const OptionsVariantsDiagram = () => {
+            const [activeTab, setActiveTab] = useState('concept');
+            const [selectedColor, setSelectedColor] = useState('Red');
+            const [selectedSize, setSelectedSize] = useState('S');
+
+            const product = {
+                options: [
+                    { name: "Color", values: ["Red", "Blue", "Green"] },
+                    { name: "Size", values: ["S", "M", "L"] }
+                ],
+                variants: [
+                    { sku: "TSH-RED-S", combo: "Red + S", stock: 10, price: 29.99 },
+                    { sku: "TSH-RED-M", combo: "Red + M", stock: 0, price: 29.99 },
+                    { sku: "TSH-RED-L", combo: "Red + L", stock: 5, price: 29.99 },
+                    { sku: "TSH-BLUE-S", combo: "Blue + S", stock: 8, price: 32.99 },
+                    { sku: "TSH-BLUE-M", combo: "Blue + M", stock: 12, price: 32.99 },
+                    { sku: "TSH-GREEN-L", combo: "Green + L", stock: 3, price: 34.99 },
+                ]
+            };
+
+            const activeVariant = product.variants.find(v => 
+                v.combo === `${selectedColor} + ${selectedSize}`
+            );
+
+            const colorMap = {
+                Red: 'bg-red-500',
+                Blue: 'bg-blue-500',
+                Green: 'bg-green-500'
+            };
+
+            return (
+                <div className="w-full max-w-6xl mx-auto p-4 md:p-6 bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
+                <div className="text-center mb-8 pt-4">
+                    <h1 className="text-4xl font-bold text-slate-800 mb-2">E-commerce Product Logic</h1>
+                    <p className="text-lg text-slate-600">Options vs Variants Explained Visually</p>
+                </div>
+
+                {/* Tab Navigation */}
+                <div className="flex flex-wrap gap-2 mb-6 bg-white rounded-lg p-1 shadow-sm">
+                    <button
+                    onClick={() => setActiveTab('concept')}
+                    className={`flex-1 py-3 px-4 rounded-md font-medium transition-all min-w-[120px] ${
+                        activeTab === 'concept' 
+                        ? 'bg-blue-500 text-white shadow-md' 
+                        : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                    >
+                    The Concept
+                    </button>
+                    <button
+                    onClick={() => setActiveTab('admin')}
+                    className={`flex-1 py-3 px-4 rounded-md font-medium transition-all min-w-[120px] ${
+                        activeTab === 'admin' 
+                        ? 'bg-blue-500 text-white shadow-md' 
+                        : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                    >
+                    Admin Journey
+                    </button>
+                    <button
+                    onClick={() => setActiveTab('customer')}
+                    className={`flex-1 py-3 px-4 rounded-md font-medium transition-all min-w-[120px] ${
+                        activeTab === 'customer' 
+                        ? 'bg-blue-500 text-white shadow-md' 
+                        : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                    >
+                    Customer Journey
+                    </button>
+                    <button
+                    onClick={() => setActiveTab('flow')}
+                    className={`flex-1 py-3 px-4 rounded-md font-medium transition-all min-w-[120px] ${
+                        activeTab === 'flow' 
+                        ? 'bg-blue-500 text-white shadow-md' 
+                        : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                    >
+                    How It Works
+                    </button>
+                </div>
+
+                {/* The Concept Tab */}
+                {activeTab === 'concept' && (
+                    <div className="space-y-6">
+                    {/* Main Comparison */}
+                    <div className="grid md:grid-cols-2 gap-6">
+                        {/* Options */}
+                        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-xl p-6 text-white">
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className="bg-white p-3 rounded-lg">
+                            <Layout className="w-8 h-8 text-purple-600" />
+                            </div>
+                            <h2 className="text-3xl font-bold">OPTIONS</h2>
+                        </div>
+                        
+                        <div className="bg-white/20 rounded-lg p-4 mb-4">
+                            <h3 className="text-xl font-bold mb-2">The Questions</h3>
+                            <p className="text-purple-100">What choices can customers make?</p>
+                        </div>
+
+                        <div className="space-y-3">
+                            <div className="bg-white rounded-lg p-4 text-slate-800">
+                            <div className="font-bold text-purple-700 mb-2">Example:</div>
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                                <span><strong>Question 1:</strong> What Color?</span>
+                                </div>
+                                <div className="ml-4 text-sm text-slate-600">Possible answers: Red, Blue, Green</div>
+                                
+                                <div className="flex items-center gap-2 mt-3">
+                                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                                <span><strong>Question 2:</strong> What Size?</span>
+                                </div>
+                                <div className="ml-4 text-sm text-slate-600">Possible answers: S, M, L</div>
+                            </div>
+                            </div>
+                        </div>
+
+                        <div className="mt-4 bg-purple-700/50 rounded-lg p-3 text-sm">
+                            <strong>Used for:</strong> Building the selection interface (buttons, dropdowns)
+                        </div>
+                        </div>
+
+                        {/* Variants */}
+                        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-xl p-6 text-white">
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className="bg-white p-3 rounded-lg">
+                            <Package className="w-8 h-8 text-green-600" />
+                            </div>
+                            <h2 className="text-3xl font-bold">VARIANTS</h2>
+                        </div>
+                        
+                        <div className="bg-white/20 rounded-lg p-4 mb-4">
+                            <h3 className="text-xl font-bold mb-2">The Answers</h3>
+                            <p className="text-green-100">Specific combinations that exist</p>
+                        </div>
+
+                        <div className="space-y-3">
+                            <div className="bg-white rounded-lg p-4 text-slate-800">
+                            <div className="font-bold text-green-700 mb-2">Example:</div>
+                            <div className="space-y-3">
+                                <div className="border-l-4 border-green-500 pl-3">
+                                <div className="font-semibold">Red + Small</div>
+                                <div className="text-sm text-slate-600">Stock: 10 units | Price: $29.99</div>
+                                </div>
+                                
+                                <div className="border-l-4 border-green-500 pl-3">
+                                <div className="font-semibold">Blue + Medium</div>
+                                <div className="text-sm text-slate-600">Stock: 12 units | Price: $32.99</div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+
+                        <div className="mt-4 bg-green-700/50 rounded-lg p-3 text-sm">
+                            <strong>Used for:</strong> Price, stock, images, inventory tracking
+                        </div>
+                        </div>
+                    </div>
+
+                    {/* The Big Formula */}
+                    <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-green-600 rounded-xl shadow-xl p-8 text-white">
+                        <h3 className="text-2xl font-bold mb-6 text-center">The Simple Formula</h3>
+                        <div className="flex flex-col md:flex-row items-center justify-center gap-6 text-center">
+                        <div className="bg-white text-purple-700 px-8 py-6 rounded-xl shadow-lg w-full md:w-auto">
+                            <div className="text-sm mb-2">Customer sees</div>
+                            <div className="text-2xl font-bold">OPTIONS</div>
+                            <div className="text-xs mt-2">Questions to answer</div>
+                        </div>
+                        
+                        <ArrowRight className="w-8 h-8 rotate-90 md:rotate-0" />
+                        
+                        <div className="bg-white text-blue-700 px-8 py-6 rounded-xl shadow-lg w-full md:w-auto">
+                            <div className="text-sm mb-2">Customer picks</div>
+                            <div className="text-2xl font-bold">CHOICES</div>
+                            <div className="text-xs mt-2">Red + Small</div>
+                        </div>
+                        
+                        <ArrowRight className="w-8 h-8 rotate-90 md:rotate-0" />
+                        
+                        <div className="bg-white text-green-700 px-8 py-6 rounded-xl shadow-lg w-full md:w-auto">
+                            <div className="text-sm mb-2">System finds</div>
+                            <div className="text-2xl font-bold">VARIANT</div>
+                            <div className="text-xs mt-2">Real product</div>
+                        </div>
+                        </div>
+                        <p className="text-center mt-6 text-lg">3 Colors × 3 Sizes = 9 Possible Variants</p>
+                    </div>
+
+                    {/* Think of it this way */}
+                    <div className="bg-white rounded-xl shadow-lg p-6">
+                        <h3 className="text-2xl font-bold text-slate-800 mb-4">💡 Think of It This Way</h3>
+                        <div className="grid md:grid-cols-2 gap-6">
+                        <div className="bg-purple-50 border-2 border-purple-200 rounded-lg p-4">
+                            <h4 className="font-bold text-purple-900 mb-2">Options = Restaurant Menu Categories</h4>
+                            <p className="text-slate-700 text-sm">
+                            "Choose your protein" and "Choose your side" are the questions on the menu. They show you what types of choices exist.
+                            </p>
+                        </div>
+                        <div className="bg-green-50 border-2 border-green-200 rounded-lg p-4">
+                            <h4 className="font-bold text-green-900 mb-2">Variants = Actual Meals</h4>
+                            <p className="text-slate-700 text-sm">
+                            "Chicken + Rice" is a specific meal with a price, availability, and nutritional info. It's what you actually receive.
+                            </p>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                )}
+
+                {/* Admin Journey Tab */}
+                {activeTab === 'admin' && (
+                    <div className="space-y-6">
+                    <div className="bg-white rounded-xl shadow-lg p-6">
+                        <div className="flex items-center gap-3 mb-6">
+                        <UserCog className="w-8 h-8 text-blue-600" />
+                        <h2 className="text-3xl font-bold text-slate-800">Admin Journey: Setting Up Products</h2>
+                        </div>
+                        
+                        <div className="space-y-8">
+                        {/* Step 1 */}
+                        <div className="relative pl-8 border-l-4 border-purple-500">
+                            <div className="absolute -left-4 top-0 w-8 h-8 bg-purple-500 text-white rounded-full flex items-center justify-center font-bold">
+                            1
+                            </div>
+                            <div className="bg-purple-50 rounded-lg p-6">
+                            <h3 className="text-xl font-bold text-purple-900 mb-3">Create Options (Define the Questions)</h3>
+                            <p className="text-slate-700 mb-4">Admin creates the attribute types customers will choose from</p>
+                            
+                            <div className="bg-white rounded-lg p-4 shadow-sm">
+                                <div className="space-y-4">
+                                <div className="border-l-4 border-purple-400 pl-4">
+                                    <div className="font-semibold text-purple-800">Option Name: Color</div>
+                                    <div className="text-sm text-slate-600 mt-1">Values: Red, Blue, Green</div>
+                                    <div className="text-xs text-slate-500 mt-1">This creates the "What color?" question</div>
+                                </div>
+                                <div className="border-l-4 border-purple-400 pl-4">
+                                    <div className="font-semibold text-purple-800">Option Name: Size</div>
+                                    <div className="text-sm text-slate-600 mt-1">Values: S, M, L</div>
+                                    <div className="text-xs text-slate-500 mt-1">This creates the "What size?" question</div>
+                                </div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+
+                        {/* Step 2 */}
+                        <div className="relative pl-8 border-l-4 border-green-500">
+                            <div className="absolute -left-4 top-0 w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold">
+                            2
+                            </div>
+                            <div className="bg-green-50 rounded-lg p-6">
+                            <h3 className="text-xl font-bold text-green-900 mb-3">Create Variants (The Real Products)</h3>
+                            <p className="text-slate-700 mb-4">For each combination, admin sets real business data</p>
+                            
+                            <div className="grid md:grid-cols-2 gap-3">
+                                <div className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-green-400">
+                                <div className="font-bold text-green-800 mb-2">Red + S</div>
+                                <div className="text-sm space-y-1">
+                                    <div>SKU: TSH-RED-S</div>
+                                    <div>Price: $29.99</div>
+                                    <div>Stock: 10 units</div>
+                                    <div>Image: red-shirt.jpg</div>
+                                </div>
+                                </div>
+                                <div className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-green-400">
+                                <div className="font-bold text-green-800 mb-2">Red + M</div>
+                                <div className="text-sm space-y-1">
+                                    <div>SKU: TSH-RED-M</div>
+                                    <div>Price: $29.99</div>
+                                    <div className="text-red-600 font-semibold">Stock: 0 units</div>
+                                    <div>Image: red-shirt.jpg</div>
+                                </div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+
+                        {/* Key Point */}
+                        <div className="bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl p-6 text-white">
+                            <h4 className="text-xl font-bold mb-3">🔑 Key Point for Admin</h4>
+                            <p className="text-lg">
+                            Options = What buttons customers see<br/>
+                            Variants = What's actually in the warehouse
+                            </p>
+                            <p className="mt-3 text-blue-100">
+                            Admin must create BOTH. Options alone won't work - you need variants with real prices and stock!
+                            </p>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                )}
+
+                {/* Customer Journey Tab */}
+                {activeTab === 'customer' && (
+                    <div className="space-y-6">
+                    <div className="bg-white rounded-xl shadow-lg p-6">
+                        <div className="flex items-center gap-3 mb-6">
+                        <Users className="w-8 h-8 text-green-600" />
+                        <h2 className="text-3xl font-bold text-slate-800">Customer Journey: Buying Products</h2>
+                        </div>
+                        <div className="grid md:grid-cols-2 gap-8">
+                        {/* Left: Customer View */}
+                        <div className="space-y-6">
+                            <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4">
+                            <h3 className="font-bold text-blue-900 mb-2">What Customer Sees</h3>
+                            <p className="text-sm text-slate-700">Interactive selection interface built from OPTIONS</p>
+                            </div>
+                            
+                            <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-3">
+                                1️⃣ Choose Color
+                                </label>
+                                <div className="flex gap-3">
+                                {product.options[0].values.map(color => (
+                                    <button
+                                    key={color}
+                                    onClick={() => setSelectedColor(color)}
+                                    className={`w-16 h-16 rounded-xl border-4 transition-all ${
+                                        selectedColor === color 
+                                        ? 'border-slate-800 scale-110 shadow-xl' 
+                                        : 'border-slate-300 hover:border-slate-500'
+                                    } ${colorMap[color]}`}
+                                    />
+                                ))}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-3">
+                                2️⃣ Choose Size
+                                </label>
+                                <div className="flex gap-3">
+                                {product.options[1].values.map(size => (
+                                    <button
+                                    key={size}
+                                    onClick={() => setSelectedSize(size)}
+                                    className={`px-8 py-4 rounded-xl border-4 font-bold text-lg transition-all ${
+                                        selectedSize === size 
+                                        ? 'border-slate-800 bg-slate-800 text-white shadow-xl scale-105' 
+                                        : 'border-slate-300 hover:border-slate-500 bg-white'
+                                    }`}
+                                    >
+                                    {size}
+                                    </button>
+                                ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-slate-100 rounded-lg p-4 border-2 border-slate-300">
+                                <div className="text-sm text-slate-600 mb-1">Your Selection:</div>
+                                <div className="text-2xl font-bold text-slate-800">
+                                {selectedColor} + {selectedSize}
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+
+                        {/* Right: System Response */}
+                        <div className="space-y-6">
+                            <div className="bg-green-50 border-2 border-green-200 rounded-lg p-4">
+                            <h3 className="font-bold text-green-900 mb-2">What System Does</h3>
+                            <p className="text-sm text-slate-700">Searches for matching VARIANT in database</p>
+                            </div>
+
+                            {activeVariant ? (
+                            <div className="bg-green-50 border-4 border-green-400 rounded-xl p-6 space-y-4">
+                                <div className="flex items-center gap-3">
+                                <CheckCircle className="w-8 h-8 text-green-600" />
+                                <div>
+                                    <div className="text-xl font-bold text-green-800">Variant Found!</div>
+                                    <div className="text-sm text-slate-600">This combination exists</div>
+                                </div>
+                                </div>
+                                
+                                <div className="bg-white rounded-lg p-4 space-y-2">
+                                <div className="flex justify-between">
+                                    <span className="text-slate-600">SKU:</span>
+                                    <span className="font-semibold">{activeVariant.sku}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-slate-600">Price:</span>
+                                    <span className="font-semibold text-lg">${activeVariant.price}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-slate-600">Availability:</span>
+                                    <span className={`font-semibold ${activeVariant.stock > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                    {activeVariant.stock > 0 ? `${activeVariant.stock} in stock` : 'Out of stock'}
+                                    </span>
+                                </div>
+                                </div>
+
+                                <button 
+                                disabled={activeVariant.stock === 0}
+                                className={`w-full py-4 rounded-xl font-bold text-lg transition-all ${
+                                    activeVariant.stock > 0 
+                                    ? 'bg-green-600 text-white hover:bg-green-700 shadow-lg hover:shadow-xl' 
+                                    : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                                }`}
+                                >
+                                {activeVariant.stock > 0 ? '🛒 Add to Cart' : '❌ Out of Stock'}
+                                </button>
+                            </div>
+                            ) : (
+                            <div className="bg-red-50 border-4 border-red-400 rounded-xl p-6 space-y-4">
+                                <div className="flex items-center gap-3">
+                                <XCircle className="w-8 h-8 text-red-600" />
+                                <div>
+                                    <div className="text-xl font-bold text-red-800">Not Available</div>
+                                    <div className="text-sm text-slate-600">This combination doesn't exist</div>
+                                </div>
+                                </div>
+                                
+                                <div className="bg-white rounded-lg p-4">
+                                <p className="text-slate-700">
+                                    We don't make <strong>{selectedColor}</strong> in size <strong>{selectedSize}</strong>
+                                </p>
+                                </div>
+
+                                <button 
+                                disabled
+                                className="w-full py-4 rounded-xl font-bold text-lg bg-slate-300 text-slate-500 cursor-not-allowed"
+                                >
+                                ❌ Unavailable
+                                </button>
+                            </div>
+                            )}
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                )}
+
+                {/* How It Works Tab */}
+                {activeTab === 'flow' && (
+                    <div className="space-y-6">
+                    <div className="bg-white rounded-xl shadow-lg p-6">
+                        <h2 className="text-3xl font-bold text-slate-800 mb-6">How The System Works</h2>
+                        
+                        <div className="space-y-6">
+                        {/* Flow 1 */}
+                        <div className="bg-gradient-to-r from-purple-100 to-purple-50 rounded-xl p-6 border-2 border-purple-300">
+                            <div className="flex items-center gap-4 mb-4">
+                            <div className="w-12 h-12 bg-purple-500 text-white rounded-full flex items-center justify-center font-bold text-xl">
+                                1
+                            </div>
+                            <h3 className="text-2xl font-bold text-purple-900">Frontend Reads OPTIONS</h3>
+                            </div>
+                            <div className="pl-16">
+                            <p className="text-slate-700 mb-3">System looks at the options data to build the interface</p>
+                            <div className="bg-white rounded-lg p-4 border-l-4 border-purple-500">
+                                <div className="font-semibold text-slate-800 mb-2">What happens:</div>
+                                <ul className="space-y-2 text-sm text-slate-700">
+                                <li>• Sees "Color" option → Creates color selector</li>
+                                <li>• Sees values: Red, Blue, Green → Creates 3 buttons</li>
+                                <li>• Sees "Size" option → Creates size selector</li>
+                                <li>• Sees values: S, M, L → Creates 3 more buttons</li>
+                                </ul>
+                            </div>
+                            </div>
+                        </div>
+
+                        {/* Flow 2 */}
+                        <div className="bg-gradient-to-r from-blue-100 to-blue-50 rounded-xl p-6 border-2 border-blue-300">
+                            <div className="flex items-center gap-4 mb-4">
+                            <div className="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold text-xl">
+                                2
+                            </div>
+                            <h3 className="text-2xl font-bold text-blue-900">Customer Makes Selections</h3>
+                            </div>
+                            <div className="pl-16">
+                            <p className="text-slate-700 mb-3">Customer clicks buttons, system tracks their choices</p>
+                            <div className="bg-white rounded-lg p-4 border-l-4 border-blue-500">
+                                <div className="font-semibold text-slate-800 mb-2">What happens:</div>
+                                <ul className="space-y-2 text-sm text-slate-700">
+                                <li>• Customer clicks "Red" → System saves: Color = Red</li>
+                                <li>• Customer clicks "M" → System saves: Size = M</li>
+                                <li>• Result: Customer selection = Red + M</li>
+                                </ul>
+                            </div>
+                            </div>
+                        </div>
+
+                        {/* Flow 3 */}
+                        <div className="bg-gradient-to-r from-green-100 to-green-50 rounded-xl p-6 border-2 border-green-300">
+                            <div className="flex items-center gap-4 mb-4">
+                            <div className="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center font-bold text-xl">
+                                3
+                            </div>
+                            <h3 className="text-2xl font-bold text-green-900">System Finds VARIANT</h3>
+                            </div>
+                            <div className="pl-16">
+                            <p className="text-slate-700 mb-3">System searches all variants for matching combination</p>
+                            <div className="bg-white rounded-lg p-4 border-l-4 border-green-500">
+                                <div className="font-semibold text-slate-800 mb-2">What happens:</div>
+                                <ul className="space-y-2 text-sm text-slate-700">
+                                <li>• System looks for variant with "Red + M"</li>
+                                <li>• If found → Shows price, stock, enables "Add to Cart"</li>
+                                <li>• If not found → Shows "Not available"</li>
+                                <li>• If found but stock = 0 → Shows "Out of stock"</li>
+                                </ul>
+                            </div>
+                            </div>
+                        </div>
+
+                        {/* Visual Summary */}
+                        <div className="bg-gradient-to-r from-slate-700 to-slate-800 rounded-xl p-8 text-white">
+                            <h3 className="text-2xl font-bold mb-6 text-center">Complete Flow</h3>
+                            <div className="flex flex-col md:flex-row items-center justify-around gap-4">
+                            <div className="text-center">
+                                <div className="text-5xl mb-2">📋</div>
+                                <div className="font-bold">OPTIONS</div>
+                                <div className="text-sm text-slate-300">Build UI</div>
+                            </div>
+                            <ArrowRight className="w-8 h-8 rotate-90 md:rotate-0" />
+                            <div className="text-center">
+                                <div className="text-5xl mb-2">👆</div>
+                                <div className="font-bold">SELECTION</div>
+                                <div className="text-sm text-slate-300">Customer picks</div>
+                            </div>
+                            <ArrowRight className="w-8 h-8 rotate-90 md:rotate-0" />
+                            <div className="text-center">
+                                <div className="text-5xl mb-2">🔍</div>
+                                <div className="font-bold">SEARCH</div>
+                                <div className="text-sm text-slate-300">Find variant</div>
+                            </div>
+                            <ArrowRight className="w-8 h-8 rotate-90 md:rotate-0" />
+                            <div className="text-center">
+                                <div className="text-5xl mb-2">📦</div>
+                                <div className="font-bold">VARIANT</div>
+                                <div className="text-sm text-slate-300">Show details</div>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<OptionsVariantsDiagram />);
+    </script>
+</body>
+</html>
